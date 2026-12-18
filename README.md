@@ -369,9 +369,9 @@ how AXI reaches it:
    MCP session/context and selected-page state.
 
    ```sh
-   MCP_BIN=/absolute/path/to/chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp.js
-   node "$MCP_BIN" --http-port=9333 --isolated --headless \
-     --chrome-arg=--use-mock-keychain --chrome-arg=--password-store=basic &
+   MCP_BIN=/absolute/path/to/chrome-devtools-mcp.js
+   node "$MCP_BIN" --http-port=9333 --headless \
+     --user-data-dir="$HOME/.chrome-agents" &
    unset CHROME_DEVTOOLS_AXI_MCP_PATH
    export CHROME_DEVTOOLS_AXI_MCP_SERVER_URL=http://127.0.0.1:9333/mcp
    CHROME_DEVTOOLS_AXI_SESSION=agent-a chrome-devtools-axi pages
@@ -387,13 +387,23 @@ how AXI reaches it:
    service separately.
 
    ```sh
-   export CHROME_DEVTOOLS_AXI_MCP_PATH=/absolute/path/to/chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp.js
-   node "$CHROME_DEVTOOLS_AXI_MCP_PATH" --http-port=9333 --isolated --headless \
-     --chrome-arg=--use-mock-keychain --chrome-arg=--password-store=basic &
+   export CHROME_DEVTOOLS_AXI_MCP_PATH=/absolute/path/to/chrome-devtools-mcp.js
+   node "$CHROME_DEVTOOLS_AXI_MCP_PATH" --http-port=9333 --headless \
+     --user-data-dir="$HOME/.chrome-agents" &
    export CHROME_DEVTOOLS_AXI_MCP_SERVER_URL=http://127.0.0.1:9333/mcp
    CHROME_DEVTOOLS_AXI_SESSION=agent-a chrome-devtools-axi pages
    CHROME_DEVTOOLS_AXI_SESSION=agent-b chrome-devtools-axi pages
    ```
+
+**Keep a login across restarts.** Both examples use a dedicated Chrome profile.
+For the first run, replace `--headless` with `--headless=false`. Open the site
+through AXI and sign in manually. Stop the bridges and the shared server, then
+wait for Chrome to exit. Run the same example with `--headless` and the same
+profile path. Sites can still expire cookies or require a new sign-in.
+
+All clients on the shared server can use the signed-in account. Connect only
+trusted clients and never use your personal Chrome profile. For a temporary
+profile, replace `--user-data-dir="$HOME/.chrome-agents"` with `--isolated`.
 
 If `CHROME_DEVTOOLS_AXI_MCP_SERVER_URL` is absent or blank, AXI keeps its
 standalone stdio behavior: it starts the selected local
